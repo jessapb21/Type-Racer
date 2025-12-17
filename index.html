@@ -1,0 +1,241 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manifestation Type-Racer</title>
+    <style>
+        :root {
+            --neon-pink: #ff00ff;
+            --neon-blue: #00f2ff;
+            --bg-dark: #0a0a12;
+            --text-dim: #4a4a6a;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: white;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #0a0a12 100%);
+        }
+
+        .container {
+            text-align: center;
+            max-width: 800px;
+            padding: 20px;
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue), 0 0 20px var(--neon-blue);
+            margin-bottom: 10px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+        }
+
+        .sub-glow {
+            color: var(--neon-pink);
+            text-shadow: 0 0 8px var(--neon-pink);
+            margin-bottom: 40px;
+            font-style: italic;
+        }
+
+        #display-area {
+            font-size: 1.8rem;
+            line-height: 1.6;
+            margin-bottom: 30px;
+            min-height: 120px;
+            letter-spacing: 1px;
+            position: relative;
+        }
+
+        .char {
+            color: var(--text-dim);
+            transition: all 0.1s ease;
+        }
+
+        .correct {
+            color: var(--neon-blue);
+            text-shadow: 0 0 10px var(--neon-blue);
+        }
+
+        .incorrect {
+            color: #ff4d4d;
+            text-shadow: 0 0 10px #ff4d4d;
+            background-color: rgba(255, 77, 77, 0.2);
+        }
+
+        .current {
+            border-bottom: 3px solid var(--neon-pink);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink {
+            50% { border-color: transparent; }
+        }
+
+        #input-field {
+            opacity: 0;
+            position: absolute;
+            z-index: -1;
+        }
+
+        .stats {
+            margin-top: 30px;
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: var(--neon-pink);
+        }
+
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--neon-pink);
+            box-shadow: 0 0 10px rgba(255, 0, 255, 0.2);
+        }
+
+        .btn {
+            margin-top: 30px;
+            background: transparent;
+            border: 2px solid var(--neon-blue);
+            color: var(--neon-blue);
+            padding: 10px 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: 0.3s;
+            border-radius: 4px;
+        }
+
+        .btn:hover {
+            background: var(--neon-blue);
+            color: black;
+            box-shadow: 0 0 20px var(--neon-blue);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Manifestation</h1>
+        <p class="sub-glow">Type to align your reality.</p>
+
+        <div id="display-area"></div>
+        
+        <input type="text" id="input-field" autofocus>
+
+        <div class="stats">
+            <div class="stat-box">WPM: <span id="wpm">0</span></div>
+            <div class="stat-box">Accuracy: <span id="accuracy">100</span>%</div>
+        </div>
+
+        <button class="btn" onclick="resetGame()">New Affirmation</button>
+    </div>
+
+    <script>
+        const affirmations = [
+            "I am the architect of my own reality.",
+            "My energy is magnetic and full of light.",
+            "Everything I seek is currently seeking me.",
+            "I release all that no longer serves my growth.",
+            "The universe conspires in my favor today.",
+            "I am worthy of all the abundance flowing to me.",
+            "My potential is limitless and my path is clear.",
+            "I vibrate at the frequency of success and peace."
+        ];
+
+        let currentQuote = "";
+        let startTime;
+        let isStarted = false;
+        let errors = 0;
+
+        const displayArea = document.getElementById('display-area');
+        const inputField = document.getElementById('input-field');
+        const wpmDisplay = document.getElementById('wpm');
+        const accDisplay = document.getElementById('accuracy');
+
+        function init() {
+            currentQuote = affirmations[Math.floor(Math.random() * affirmations.length)];
+            displayArea.innerHTML = "";
+            currentQuote.split('').forEach((char, index) => {
+                const span = document.createElement('span');
+                span.innerText = char;
+                span.classList.add('char');
+                if (index === 0) span.classList.add('current');
+                displayArea.appendChild(span);
+            });
+            inputField.value = "";
+            inputField.focus();
+        }
+
+        inputField.addEventListener('input', () => {
+            if (!isStarted) {
+                startTime = new Date();
+                isStarted = true;
+            }
+
+            const quoteSpans = displayArea.querySelectorAll('span');
+            const inputValue = inputField.value.split('');
+            
+            errors = 0;
+            quoteSpans.forEach((span, index) => {
+                const char = inputValue[index];
+                
+                // Reset classes
+                span.classList.remove('correct', 'incorrect', 'current');
+
+                if (char == null) {
+                    if (index === inputValue.length) span.classList.add('current');
+                } else if (char === span.innerText) {
+                    span.classList.add('correct');
+                } else {
+                    span.classList.add('incorrect');
+                    errors++;
+                }
+            });
+
+            // Calculate WPM & Accuracy
+            const timeElapsed = (new Date() - startTime) / 60000; // in minutes
+            const wordsTyped = inputField.value.length / 5;
+            const wpm = Math.round(wordsTyped / timeElapsed) || 0;
+            const accuracy = Math.max(0, Math.round(((inputField.value.length - errors) / inputField.value.length) * 100)) || 100;
+
+            wpmDisplay.innerText = wpm;
+            accDisplay.innerText = accuracy;
+
+            // Check for completion
+            if (inputField.value === currentQuote) {
+                isStarted = false;
+                setTimeout(() => {
+                    alert(`Manifestation Complete! Speed: ${wpm} WPM`);
+                    resetGame();
+                }, 100);
+            }
+        });
+
+        function resetGame() {
+            isStarted = false;
+            wpmDisplay.innerText = "0";
+            accDisplay.innerText = "100";
+            init();
+        }
+
+        // Keep focus on hidden input
+        window.addEventListener('click', () => inputField.focus());
+
+        init();
+    </script>
+</body>
+</html>
